@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TimurJournal — Путешествия по миру</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,700;1,400&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #FFD600;
+    --yellow-dark: #F5B800;
+    --yellow-light: #FFF9C4;
+    --black: #0A0A0A;
+    --dark: #111111;
+    --gray: #1E1E1E;
+    --text: #E8E8E8;
+    --muted: #888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom Cursor */
+  .cursor {
+    width: 14px; height: 14px;
+    background: var(--yellow);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 40px; height: 40px;
+    border: 2px solid var(--yellow);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.15s ease;
+    opacity: 0.5;
+  }
+
+  /* Language Switcher */
+  .lang-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 12px 40px;
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid #1a1a1a;
+  }
+
+  .lang-bar .logo-small {
+    margin-right: auto;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 22px;
+    color: var(--yellow);
+    letter-spacing: 3px;
+  }
+
+  .lang-btn {
+    background: none;
+    border: 1px solid #333;
+    color: var(--muted);
+    padding: 5px 14px;
+    margin-left: 8px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    cursor: none;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .lang-btn.active, .lang-btn:hover {
+    border-color: var(--yellow);
+    color: var(--yellow);
+    background: rgba(255,214,0,0.08);
+  }
+
+  /* Hero */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    padding-top: 60px;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 80% 60% at 50% 40%, rgba(255,214,0,0.06) 0%, transparent 70%),
+      repeating-linear-gradient(0deg, transparent, transparent 60px, rgba(255,214,0,0.015) 60px, rgba(255,214,0,0.015) 61px),
+      repeating-linear-gradient(90deg, transparent, transparent 60px, rgba(255,214,0,0.015) 60px, rgba(255,214,0,0.015) 61px);
+  }
+
+  .hero-tag {
+    font-size: 11px;
+    letter-spacing: 6px;
+    color: var(--yellow);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(80px, 15vw, 200px);
+    line-height: 0.9;
+    text-align: center;
+    color: var(--text);
+    letter-spacing: 8px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.5s forwards;
+  }
+
+  .hero-title span {
+    color: var(--yellow);
+    display: block;
+    font-size: clamp(30px, 5vw, 70px);
+    letter-spacing: 20px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    margin-top: 10px;
+  }
+
+  .hero-sub {
+    margin-top: 30px;
+    font-size: 13px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.7s forwards;
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 60px;
+    margin-top: 60px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.9s forwards;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 52px;
+    color: var(--yellow);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1.2s forwards;
+  }
+
+  .scroll-hint span {
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--yellow), transparent);
+    animation: scrollPulse 2s ease infinite;
+  }
+
+  /* Section Styles */
+  section {
+    padding: 100px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 6px;
+    color: var(--yellow);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(40px, 6vw, 80px);
+    color: var(--text);
+    letter-spacing: 4px;
+    line-height: 1;
+    margin-bottom: 50px;
+  }
+
+  /* About */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .about-text p {
+    font-size: 15px;
+    line-height: 1.9;
+    color: #aaa;
+    margin-bottom: 20px;
+  }
+
+  .about-visual {
+    position: relative;
+    height: 400px;
+  }
+
+  .about-box {
+    position: absolute;
+    border: 1px solid rgba(255,214,0,0.2);
+    background: rgba(255,214,0,0.03);
+  }
+
+  .about-box:nth-child(1) { inset: 0; }
+  .about-box:nth-child(2) { top: 20px; left: 20px; right: -20px; bottom: -20px; border-color: rgba(255,214,0,0.1); }
+
+  .about-inner {
+    position: absolute;
+    inset: 30px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .about-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 120px;
+    color: var(--yellow);
+    line-height: 1;
+    opacity: 0.9;
+  }
+
+  .about-num-label {
+    font-size: 11px;
+    letter-spacing: 5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: -10px;
+  }
+
+  /* Countries */
+  .countries-section {
+    padding: 100px 0;
+    overflow: hidden;
+  }
+
+  .countries-header {
+    padding: 0 40px;
+    max-width: 1400px;
+    margin: 0 auto 60px;
+  }
+
+  .countries-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  .country-card {
+    position: relative;
+    height: 300px;
+    overflow: hidden;
+    cursor: none;
+    group: true;
+  }
+
+  .country-card:first-child, .country-card:nth-child(4) {
+    grid-column: span 1;
+  }
+
+  .country-bg {
+    position: absolute;
+    inset: 0;
+    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 80px;
+  }
+
+  .country-card:hover .country-bg {
+    transform: scale(1.1);
+  }
+
+  .country-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.2) 60%, transparent 100%);
+    transition: background 0.4s;
+  }
+
+  .country-card:hover .country-overlay {
+    background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(255,214,0,0.1) 100%);
+  }
+
+  .country-info {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 24px;
+    transform: translateY(10px);
+    transition: transform 0.4s;
+  }
+
+  .country-card:hover .country-info {
+    transform: translateY(0);
+  }
+
+  .country-flag {
+    font-size: 28px;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .country-name {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 28px;
+    letter-spacing: 3px;
+    color: var(--text);
+    display: block;
+  }
+
+  .country-name-native {
+    font-size: 11px;
+    color: var(--yellow);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    display: block;
+    margin-top: 2px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all 0.4s 0.1s;
+  }
+
+  .country-card:hover .country-name-native {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .country-num {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 48px;
+    color: rgba(255,214,0,0.15);
+    line-height: 1;
+    transition: color 0.4s;
+  }
+
+  .country-card:hover .country-num {
+    color: rgba(255,214,0,0.4);
+  }
+
+  /* Country backgrounds */
+  .uae { background: linear-gradient(135deg, #1a3a2a 0%, #0d2417 100%); }
+  .qatar { background: linear-gradient(135deg, #6b1b2e 0%, #3d0f1a 100%); }
+  .vietnam { background: linear-gradient(135deg, #8b0000 0%, #4a0000 100%); }
+  .thailand { background: linear-gradient(135deg, #1a1a4a 0%, #0a0a2a 100%); }
+  .turkiye { background: linear-gradient(135deg, #8b0000 0%, #5a1a0a 100%); }
+  .oman { background: linear-gradient(135deg, #1a4a2a 0%, #0a2a10 100%); }
+  .saudi { background: linear-gradient(135deg, #0a3a0a 0%, #051505 100%); }
+  .china { background: linear-gradient(135deg, #8b0000 0%, #4a0000 100%); }
+  .egypt { background: linear-gradient(135deg, #4a3a0a 0%, #2a1f05 100%); }
+
+  /* CTA Strip */
+  .cta-strip {
+    background: var(--yellow);
+    padding: 60px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-strip::before {
+    content: 'TIMURJOURNAL TIMURJOURNAL TIMURJOURNAL TIMURJOURNAL';
+    position: absolute;
+    top: 50%;
+    left: -100%;
+    transform: translateY(-50%);
+    font-family: 'Bebas Neue', cursive;
+    font-size: 80px;
+    color: rgba(0,0,0,0.05);
+    white-space: nowrap;
+    letter-spacing: 20px;
+    animation: marquee 15s linear infinite;
+    width: 400%;
+  }
+
+  .cta-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(36px, 5vw, 64px);
+    color: var(--black);
+    letter-spacing: 6px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+
+  .cta-sub {
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: rgba(0,0,0,0.6);
+    text-transform: uppercase;
+    margin-bottom: 30px;
+    position: relative;
+  }
+
+  .cta-btn {
+    display: inline-block;
+    background: var(--black);
+    color: var(--yellow);
+    font-family: 'Bebas Neue', cursive;
+    font-size: 18px;
+    letter-spacing: 4px;
+    padding: 16px 50px;
+    text-decoration: none;
+    position: relative;
+    cursor: none;
+    transition: all 0.3s;
+    border: 2px solid var(--black);
+  }
+
+  .cta-btn:hover {
+    background: transparent;
+    color: var(--black);
+  }
+
+  /* Footer */
+  footer {
+    background: var(--dark);
+    border-top: 1px solid #1a1a1a;
+    padding: 60px 40px 40px;
+    text-align: center;
+  }
+
+  .footer-logo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 48px;
+    color: var(--yellow);
+    letter-spacing: 8px;
+    margin-bottom: 10px;
+  }
+
+  .footer-tagline {
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 40px;
+  }
+
+  .footer-links {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+  }
+
+  .footer-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    cursor: none;
+  }
+
+  .footer-links a:hover { color: var(--yellow); }
+
+  .footer-copy {
+    font-size: 11px;
+    color: #333;
+    letter-spacing: 2px;
+  }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+
+  @keyframes marquee {
+    from { transform: translateY(-50%) translateX(0); }
+    to { transform: translateY(-50%) translateX(50%); }
+  }
+
+  /* Translate hidden elements */
+  [data-lang] { display: none; }
+  [data-lang="ru"] { display: block; }
+  span[data-lang="ru"] { display: inline; }
+  span[data-lang="en"], span[data-lang="uz"] { display: none; }
+
+  /* Social Section */
+  .social-section {
+    padding: 100px 40px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .social-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 60px;
+  }
+
+  .social-card {
+    position: relative;
+    border: 1px solid #1e1e1e;
+    padding: 40px 30px 36px;
+    text-decoration: none;
+    color: var(--text);
+    cursor: none;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    background: #0d0d0d;
+  }
+
+  .social-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .social-card:hover { transform: translateY(-6px); }
+  .social-card:hover::before { opacity: 1; }
+
+  .social-card.yt { border-top: 3px solid #FF0000; }
+  .social-card.yt::before { background: linear-gradient(135deg, rgba(255,0,0,0.08), transparent); }
+  .social-card.yt:hover { border-color: #FF0000; }
+
+  .social-card.ig { border-top: 3px solid #E1306C; }
+  .social-card.ig::before { background: linear-gradient(135deg, rgba(225,48,108,0.08), transparent); }
+  .social-card.ig:hover { border-color: #E1306C; }
+
+  .social-card.tt { border-top: 3px solid #69C9D0; }
+  .social-card.tt::before { background: linear-gradient(135deg, rgba(105,201,208,0.08), transparent); }
+  .social-card.tt:hover { border-color: #69C9D0; }
+
+  .social-card.tg { border-top: 3px solid #2AABEE; }
+  .social-card.tg::before { background: linear-gradient(135deg, rgba(42,171,238,0.08), transparent); }
+  .social-card.tg:hover { border-color: #2AABEE; }
+
+  .social-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .social-card.yt .social-icon { background: rgba(255,0,0,0.12); }
+  .social-card.ig .social-icon { background: rgba(225,48,108,0.12); }
+  .social-card.tt .social-icon { background: rgba(105,201,208,0.12); }
+  .social-card.tg .social-icon { background: rgba(42,171,238,0.12); }
+
+  .social-platform {
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 1;
+  }
+
+  .social-card.yt .social-platform { color: #FF0000; }
+  .social-card.ig .social-platform { color: #E1306C; }
+  .social-card.tt .social-platform { color: #69C9D0; }
+  .social-card.tg .social-platform { color: #2AABEE; }
+
+  .social-handle {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 26px;
+    letter-spacing: 2px;
+    color: var(--text);
+    position: relative;
+    z-index: 1;
+    line-height: 1;
+  }
+
+  .social-desc {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.7;
+    position: relative;
+    z-index: 1;
+    flex: 1;
+  }
+
+  .social-arrow {
+    font-size: 20px;
+    color: var(--muted);
+    position: relative;
+    z-index: 1;
+    transition: transform 0.3s, color 0.3s;
+    margin-top: auto;
+  }
+
+  .social-card:hover .social-arrow {
+    transform: translate(4px, -4px);
+  }
+
+  .social-card.yt:hover .social-arrow { color: #FF0000; }
+  .social-card.ig:hover .social-arrow { color: #E1306C; }
+  .social-card.tt:hover .social-arrow { color: #69C9D0; }
+  .social-card.tg:hover .social-arrow { color: #2AABEE; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .social-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 500px) {
+    .social-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .about-grid { grid-template-columns: 1fr; gap: 40px; }
+    .countries-grid { grid-template-columns: repeat(2, 1fr); }
+    .hero-stats { gap: 30px; }
+    .lang-bar { padding: 12px 20px; }
+    section { padding: 60px 20px; }
+  }
+
+  @media (max-width: 600px) {
+    .countries-grid { grid-template-columns: 1fr; padding: 0 20px; }
+    .hero-stats { flex-wrap: wrap; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- Language Bar -->
+<nav class="lang-bar">
+  <div class="logo-small">TIMURJOURNAL</div>
+  <button class="lang-btn active" onclick="setLang('ru')" id="btn-ru">RU</button>
+  <button class="lang-btn" onclick="setLang('en')" id="btn-en">EN</button>
+  <button class="lang-btn" onclick="setLang('uz')" id="btn-uz">UZ</button>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+
+  <div class="hero-tag">
+    <span data-lang="ru">✦ Путешествия · Влог · Открытия ✦</span>
+    <span data-lang="en">✦ Travel · Vlog · Discovery ✦</span>
+    <span data-lang="uz">✦ Sayohat · Vlog · Kashfiyot ✦</span>
+  </div>
+
+  <div class="hero-title">
+    TIMUR
+    <span>JOURNAL</span>
+  </div>
+
+  <div class="hero-sub">
+    <span data-lang="ru">14 стран · Бесконечные истории</span>
+    <span data-lang="en">14 Countries · Endless Stories</span>
+    <span data-lang="uz">14 Mamlakat · Cheksiz Hikoyalar</span>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">14</div>
+      <div class="stat-label">
+        <span data-lang="ru">Стран</span>
+        <span data-lang="en">Countries</span>
+        <span data-lang="uz">Davlatlar</span>
+      </div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">
+        <span data-lang="ru">Историй</span>
+        <span data-lang="en">Stories</span>
+        <span data-lang="uz">Hikoyalar</span>
+      </div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">1</div>
+      <div class="stat-label">
+        <span data-lang="ru">Миссия</span>
+        <span data-lang="en">Mission</span>
+        <span data-lang="uz">Missiya</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span data-lang="ru">Листать</span>
+    <span data-lang="en">Scroll</span>
+    <span data-lang="uz">Aylantiring</span>
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section>
+  <div class="about-grid">
+    <div class="about-text">
+      <div class="section-label">
+        <span data-lang="ru">О канале</span>
+        <span data-lang="en">About</span>
+        <span data-lang="uz">Kanal haqida</span>
+      </div>
+      <div class="section-title">
+        <span data-lang="ru">МОЙ МИР<br>— МОЙ ЭКРАН</span>
+        <span data-lang="en">MY WORLD<br>— MY SCREEN</span>
+        <span data-lang="uz">MENING DUNYOM<br>— MENING EKRANIM</span>
+      </div>
+      <p>
+        <span data-lang="ru">Привет! Я Тимур, и TimurJournal — это мой дневник путешествий. Я показываю мир таким, каким вижу его я: настоящим, живым и без фильтров.</span>
+        <span data-lang="en">Hi! I'm Timur, and TimurJournal is my travel diary. I show the world as I see it: real, alive, and unfiltered.</span>
+        <span data-lang="uz">Salom! Men Timurman, va TimurJournal — bu mening sayohat kundaligim. Dunyo ko'rinishini to'g'ridan-to'g'ri, haqiqiy va filtrsiz ko'rsataman.</span>
+      </p>
+      <p>
+        <span data-lang="ru">От пляжей Фукуока до небоскрёбов Дубая, от улочек Стамбула до тропического Хайнаня — каждый влог это целая история.</span>
+        <span data-lang="en">From the beaches of Phu Quoc to the skyscrapers of Dubai, from the streets of Istanbul to tropical Hainan — every vlog is a whole story.</span>
+        <span data-lang="uz">Phu Quoc plyajlaridan Dubay osmono'parlarigacha, Istanbul ko'chalaridan tropik Xaynangacha — har bir vlog to'liq bir hikoya.</span>
+      </p>
+      <p>
+        <span data-lang="ru">Подписывайся — вместе мы исследуем этот мир.</span>
+        <span data-lang="en">Subscribe — together we explore this world.</span>
+        <span data-lang="uz">Obuna bo'ling — birga bu dunyoni kashf etamiz.</span>
+      </p>
+    </div>
+    <div class="about-visual">
+      <div class="about-box"></div>
+      <div class="about-box"></div>
+      <div class="about-inner">
+        <div class="about-num">14</div>
+        <div class="about-num-label">
+          <span data-lang="ru">стран посещено</span>
+          <span data-lang="en">countries visited</span>
+          <span data-lang="uz">mamlakat tashrif buyurildi</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COUNTRIES -->
+<div class="countries-section">
+  <div class="countries-header">
+    <div class="section-label">
+      <span data-lang="ru">Карта путешествий</span>
+      <span data-lang="en">Travel Map</span>
+      <span data-lang="uz">Sayohat xaritasi</span>
+    </div>
+    <div class="section-title">
+      <span data-lang="ru">СТРАНЫ,<br>КОТОРЫЕ Я ПОСЕТИЛ</span>
+      <span data-lang="en">COUNTRIES<br>I HAVE VISITED</span>
+      <span data-lang="uz">MEN TASHRIF<br>BUYURGAN DAVLATLAR</span>
+    </div>
+  </div>
+
+  <div class="countries-grid">
+
+    <div class="country-card">
+      <div class="country-bg uae">🕌</div>
+      <div class="country-overlay"></div>
+      <div class="country-num">01</div>
+      <div class="country-info">
+        <span class="country-flag">🇦🇪</span>
+        <span class="country-name">
+          <span data-lang="ru">ОАЭ</span>
+          <span data-lang="en">UAE</span>
+          <span data-lang="uz">BAA</span>
+        </span>
+        <span class="country-name-native">
+          <span data-lang="ru">Дубай</span>
+          <span data-lang="en">Dubai</span>
+          <span data-lang="uz">Dubay</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="country-card">
+      <div class="country-bg qatar">⛽</div>
+      <div class="country-overlay"></div>
+      <div class="country-num">02</div>
+      <div class="country-info">
+        <span class="country-flag">🇶🇦</span>
+        <span class="country-name">
+          <span data-lang="ru">Катар</span>
+          <span data-lang="en">Qatar</span>
+          <span data-lang="uz">Qatar</span>
+        </span>
+        <span class="country-name-native">
+          <span data-lang="ru">Доха</span>
+          <span data-lang="en">Doha</span>
+          <span data-lang="uz">Doha</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="country-card">
+      <div class="country-bg vietnam">🌿</div>
+      <div class="country-overlay"></div>
+      <div class="country-num">03</div>
+      <div class="country-info">
+        <span class="country-flag">🇻🇳</span>
+        <span class="country-name">
+          <span data-lang="ru">Вьетнам</span>
+          <span data-lang="en">Vietnam</span>
+          <span data-lang="uz">Vyetnam</span>
+        </span>
+        <span class="country-name-native">
+          <span data-lang="ru">Фукуок · Нячанг</span>
+          <span data-lang="en">Phu Quoc · Nha Trang</span>
+          <span data-lang="uz">Phu Quoc · Nha Trang</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="country-card">
+      <div class="country-bg thailand">🐘</div>
+      <div class="country-overlay"></div>
+      <div class="country-num">04</div>
+      <div class="country-info">
+        <span class="country-flag">🇹🇭</span>
+        <span class="country-name">
+          <span data-lang="ru">Таиланд</span>
+          <span data-lang="en">Thailand</span>
+          <span data-lang="uz">Tailand</span>
+        </span>
+        <span class="country-name-native">
+          <span data-lang="ru">Пхукет</span>
+          <span data-lang="en">Phuket</span>
+          <span data-lang="uz">Phuket</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="country-card">
+      <div class="country-bg turkiye">🕌</div>
+      <div class="country-overlay"></div>
+      <div class="country-num">05</div>
+      <div class="country-info">
+        <span class="country-flag">🇹🇷</span>
+        <span class="country-name">
+          <span data-lang="ru">Турция</span>
+          <span data-lang="en">Türkiye</span>
+          <span data-lang="uz">Turkiya</span>
+        </span>
+        <span class="country-name-native">
+          <span data-lang="ru">Стамбул · Анталья</span>
+          <span data-lang="en">Istanbul · Antalya</span>
+          <span data-lang="uz">Istanbul · Antalya</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="country-card">
+      <div class="country-bg oman">🏔️</div>
+      <div class="country-overlay"></div>
+      <div class="country-num">06</div>
+      <div class="country-info">
+        <span class="country-flag">🇴🇲</span>
+        <span class="country-name">
+          <span data-lang="ru">Оман</span>
+          <span data-lang="en">Oman</span>
+          <span data-lang="uz">Ummon</span>
+        </span>
+        <span class="country-name-native">
+          <span data-lang="ru">Салала</span>
+          <span data-lang="en">Salalah</span>
+          <span data-lang="uz">Salalah</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="country-card">
+      <div class="country-bg saudi">🌴</div>
+      <div class="country-overlay"></div>
+      <div class="country-num">07</div>
+      <div class="country-info">
+        <span class="country-flag">🇸🇦</span>
+        <span class="country-name">
+          <span data-lang="ru">Саудовская Аравия</span>
+          <span data-lang="en">Saudi Arabia</span>
+          <span data-lang="uz">Saudiya Arabistoni</span>
+        </span>
+        <span class="country-name-native">
+          <span data-lang="ru">Джидда · Мекка · Медина</span>
+          <span data-lang="en">Jeddah · Makkah · Madinah</span>
+          <span data-lang="uz">Jidda · Makka · Madina</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="country-card">
+      <div class="country-bg china">🐉</div>
+      <div class="country-overlay"></div>
+      <div class="country-num">08</div>
+      <div class="country-info">
+        <span class="country-flag">🇨🇳</span>
+        <span class="country-name">
+          <span data-lang="ru">Китай</span>
+          <span data-lang="en">China</span>
+          <span data-lang="uz">Xitoy</span>
+        </span>
+        <span class="country-name-native">
+          <span data-lang="ru">Хайнань</span>
+          <span data-lang="en">Hainan</span>
+          <span data-lang="uz">Xaynan</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="country-card">
+      <div class="country-bg egypt">🛕</div>
+      <div class="country-overlay"></div>
+      <div class="country-num">09</div>
+      <div class="country-info">
+        <span class="country-flag">🇪🇬</span>
+        <span class="country-name">
+          <span data-lang="ru">Египет</span>
+          <span data-lang="en">Egypt</span>
+          <span data-lang="uz">Misr</span>
+        </span>
+        <span class="country-name-native">
+          <span data-lang="ru">Шарм-эль-Шейх</span>
+          <span data-lang="en">Sharm el-Sheikh</span>
+          <span data-lang="uz">Sharm-el-Shex</span>
+        </span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SOCIAL MEDIA -->
+<section class="social-section">
+  <div class="section-label">
+    <span data-lang="ru">Социальные сети</span>
+    <span data-lang="en">Social Media</span>
+    <span data-lang="uz">Ijtimoiy tarmoqlar</span>
+  </div>
+  <div class="section-title">
+    <span data-lang="ru">НАЙДИ МЕНЯ<br>В СОЦСЕТЯХ</span>
+    <span data-lang="en">FIND ME ON<br>SOCIAL MEDIA</span>
+    <span data-lang="uz">MENI IJTIMOIY<br>TARMOQLARDA TOP</span>
+  </div>
+
+  <div class="social-grid">
+
+    <!-- YouTube -->
+    <a href="https://www.youtube.com/@timurjournal" target="_blank" class="social-card yt">
+      <div class="social-icon">▶</div>
+      <div class="social-platform">YouTube</div>
+      <div class="social-handle">@timurjournal</div>
+      <div class="social-desc">
+        <span data-lang="ru">Влоги, путешествия и приключения из 14 стран мира</span>
+        <span data-lang="en">Vlogs, travels and adventures from 14 countries</span>
+        <span data-lang="uz">14 mamlakatdan vloglar, sayohatlar va sarguzashtlar</span>
+      </div>
+      <div class="social-arrow">↗</div>
+    </a>
+
+    <!-- Instagram -->
+    <a href="https://www.instagram.com/timurjournal" target="_blank" class="social-card ig">
+      <div class="social-icon">◈</div>
+      <div class="social-platform">Instagram</div>
+      <div class="social-handle">@timurjournal</div>
+      <div class="social-desc">
+        <span data-lang="ru">Фото и сторис из каждой поездки в реальном времени</span>
+        <span data-lang="en">Photos and stories from every trip in real time</span>
+        <span data-lang="uz">Har bir sayohatdan real vaqtdagi foto va hikoyalar</span>
+      </div>
+      <div class="social-arrow">↗</div>
+    </a>
+
+    <!-- TikTok -->
+    <a href="https://www.tiktok.com/@timurjournal" target="_blank" class="social-card tt">
+      <div class="social-icon">♪</div>
+      <div class="social-platform">TikTok</div>
+      <div class="social-handle">@timurjournal</div>
+      <div class="social-desc">
+        <span data-lang="ru">Короткие клипы, лучшие моменты и закулисье путешествий</span>
+        <span data-lang="en">Short clips, highlights and behind-the-scenes of travels</span>
+        <span data-lang="uz">Qisqa kliplar, eng yaxshi lahzalar va sayohat kulisalari</span>
+      </div>
+      <div class="social-arrow">↗</div>
+    </a>
+
+    <!-- Telegram -->
+    <a href="https://t.me/timurjournal" target="_blank" class="social-card tg">
+      <div class="social-icon">✈</div>
+      <div class="social-platform">Telegram</div>
+      <div class="social-handle">@timurjournal</div>
+      <div class="social-desc">
+        <span data-lang="ru">Советы путешественникам, анонсы и личные истории</span>
+        <span data-lang="en">Travel tips, announcements and personal stories</span>
+        <span data-lang="uz">Sayohatchilar uchun maslahatlar, e'lonlar va shaxsiy hikoyalar</span>
+      </div>
+      <div class="social-arrow">↗</div>
+    </a>
+
+  </div>
+</section>
+
+<!-- CTA STRIP -->
+<div class="cta-strip">
+  <div class="cta-title">
+    <span data-lang="ru">ПОДПИШИСЬ НА КАНАЛ</span>
+    <span data-lang="en">SUBSCRIBE TO THE CHANNEL</span>
+    <span data-lang="uz">KANALGA OBUNA BO'LING</span>
+  </div>
+  <div class="cta-sub">
+    <span data-lang="ru">Новые приключения каждую неделю</span>
+    <span data-lang="en">New adventures every week</span>
+    <span data-lang="uz">Har hafta yangi sarguzashtlar</span>
+  </div>
+  <a href="https://www.youtube.com/@timurjournal" target="_blank" class="cta-btn">
+    <span data-lang="ru">▶ СМОТРЕТЬ НА YOUTUBE</span>
+    <span data-lang="en">▶ WATCH ON YOUTUBE</span>
+    <span data-lang="uz">▶ YOUTUBEDA KO'RING</span>
+  </a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">TIMURJOURNAL</div>
+  <div class="footer-tagline">
+    <span data-lang="ru">Путешествия без границ</span>
+    <span data-lang="en">Travel without borders</span>
+    <span data-lang="uz">Chegarasiz sayohat</span>
+  </div>
+  <div class="footer-links">
+    <a href="https://www.youtube.com/@timurjournal" target="_blank">▶ YouTube</a>
+    <a href="https://www.instagram.com/timurjournal" target="_blank">◈ Instagram</a>
+    <a href="https://www.tiktok.com/@timurjournal" target="_blank">♪ TikTok</a>
+    <a href="https://t.me/timurjournal" target="_blank">✈ Telegram</a>
+  </div>
+  <div class="footer-copy">© 2026 TimurJournal. All rights reserved.</div>
+</footer>
+
+<script>
+  // Cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  }
+  animRing();
+
+  document.querySelectorAll('a, button, .country-card').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '24px';
+      cursor.style.height = '24px';
+      ring.style.width = '60px';
+      ring.style.height = '60px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '14px';
+      cursor.style.height = '14px';
+      ring.style.width = '40px';
+      ring.style.height = '40px';
+    });
+  });
+
+  // Language Switcher
+  function setLang(lang) {
+    // Update buttons
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('btn-' + lang).classList.add('active');
+
+    // Update document lang
+    document.documentElement.lang = lang;
+
+    // Hide all, show selected
+    document.querySelectorAll('[data-lang]').forEach(el => {
+      const isInline = el.tagName === 'SPAN' || el.tagName === 'A';
+      el.style.display = 'none';
+    });
+
+    document.querySelectorAll('[data-lang="' + lang + '"]').forEach(el => {
+      const isInline = el.tagName === 'SPAN';
+      el.style.display = isInline ? 'inline' : 'block';
+    });
+  }
+
+  // Default to Russian on load
+  setLang('ru');
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.country-card, .about-grid, .cta-strip').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(40px)';
+    el.style.transition = 'opacity 0.7s ease, transform 0.7s ease';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
